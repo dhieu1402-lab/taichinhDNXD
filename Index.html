@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn Tập Trắc Nghiệm Tài Chính (Chương 1 - 4)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .option-btn {
+            transition: all 0.2s ease;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3 gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-200 shrink-0">
+                        <i data-lucide="book-open-check" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Ôn Tập Trắc Nghiệm Tài Chính</h1>
+                        <p class="text-xs sm:text-sm text-slate-500">Tổng hợp 180 câu hỏi (Chương 1 - 4)</p>
+                    </div>
+                </div>
+
+                <!-- Mode Switcher & Reset -->
+                <div class="flex items-center gap-2 self-start sm:self-auto">
+                    <div class="bg-slate-100 p-1 rounded-xl flex items-center text-sm font-medium">
+                        <button id="btnModePractice" onclick="setMode('practice')" class="px-3 py-1.5 rounded-lg bg-white text-blue-600 shadow-sm transition">
+                            Luyện tập
+                        </button>
+                        <button id="btnModeExam" onclick="setMode('exam')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">
+                            Thi thử
+                        </button>
+                    </div>
+                    <button onclick="openResetModal()" title="Làm lại từ đầu" class="p-2 rounded-xl text-slate-500 hover:text-red-600 hover:bg-red-50 transition">
+                        <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full">
+        
+        <!-- Filter & Stats Bar -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <!-- Chapter Filters -->
+            <div class="flex flex-wrap items-center gap-2" id="chapterFilters">
+                <button onclick="filterChapter('all')" data-chapter="all" class="chapter-btn px-3.5 py-2 rounded-xl text-sm font-medium bg-blue-600 text-white shadow-sm transition">
+                    Tất cả (180)
+                </button>
+                <button onclick="filterChapter(1)" data-chapter="1" class="chapter-btn px-3.5 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                    Chương 1 (30)
+                </button>
+                <button onclick="filterChapter(2)" data-chapter="2" class="chapter-btn px-3.5 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                    Chương 2 (50)
+                </button>
+                <button onclick="filterChapter(3)" data-chapter="3" class="chapter-btn px-3.5 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                    Chương 3 (50)
+                </button>
+                <button onclick="filterChapter(4)" data-chapter="4" class="chapter-btn px-3.5 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                    Chương 4 (50)
+                </button>
+            </div>
+
+            <!-- Live Stats -->
+            <div class="flex flex-wrap items-center gap-3 text-sm font-medium">
+                <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200">
+                    <span class="text-slate-500">Đã làm:</span>
+                    <span id="statAnswered" class="text-slate-900 font-bold">0/180</span>
+                </div>
+                <div id="statScoreWrap" class="flex items-center gap-3">
+                    <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                        <span id="statCorrect" class="font-bold">0</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700">
+                        <i data-lucide="x-circle" class="w-4 h-4"></i>
+                        <span id="statWrong" class="font-bold">0</span>
+                    </div>
+                </div>
+                <button id="btnSubmitExam" onclick="submitExam()" class="hidden px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-sm transition flex items-center gap-2">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                    Nộp bài & Chấm điểm
+                </button>
+            </div>
+        </div>
+
+        <!-- Exam Result Banner (hidden by default) -->
+        <div id="examResultBanner" class="hidden mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-2xl p-6 shadow-md">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-bold mb-1">Kết quả bài thi của bạn</h2>
+                    <p id="examResultDetail" class="text-blue-100 text-sm sm:text-base"></p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="text-center bg-white/15 backdrop-blur rounded-xl px-5 py-3">
+                        <div class="text-xs uppercase tracking-wider text-blue-100">Điểm số (thang 10)</div>
+                        <div id="examScoreValue" class="text-3xl font-extrabold">0.0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search Box & Quick Nav Toggle -->
+        <div class="flex flex-col sm:flex-row gap-3 mb-6">
+            <div class="relative flex-1">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="searchInput" oninput="renderQuestions()" placeholder="Tìm kiếm câu hỏi hoặc từ khóa..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 text-sm shadow-sm">
+            </div>
+            <button onclick="toggleSidebar()" class="lg:hidden px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-medium text-slate-700 flex items-center justify-center gap-2 shadow-sm">
+                <i data-lucide="grid" class="w-4 h-4"></i>
+                Bảng câu hỏi
+            </button>
+        </div>
+
+        <!-- Content Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Questions List -->
+            <div class="lg:col-span-8 xl:col-span-9 space-y-4" id="questionsContainer">
+                <!-- Rendered by JS -->
+            </div>
+
+            <!-- Question Navigator Sidebar -->
+            <aside id="sidebarNav" class="hidden lg:block lg:col-span-4 xl:col-span-3 sticky top-24 bg-white rounded-2xl p-4 border border-slate-200 shadow-sm max-h-[calc(100vh-7rem)] overflow-y-auto">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-bold text-slate-900 text-sm">Bảng câu hỏi</h3>
+                    <button onclick="toggleSidebar()" class="lg:hidden p-1 text-slate-400 hover:text-slate-600">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <div class="flex flex-wrap gap-2 text-xs text-slate-500 mb-3">
+                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-200"></span> Chưa làm</span>
+                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Đã chọn</span>
+                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Đúng</span>
+                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Sai</span>
+                </div>
+                <div id="navigatorGrid" class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-1.5">
+                    <!-- Rendered by JS -->
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- Custom Reset Modal (No alert/confirm) -->
+    <div id="resetModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200">
+            <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mb-4">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-1">Xóa toàn bộ kết quả?</h3>
+            <p class="text-sm text-slate-500 mb-6">Tất cả đáp án bạn đã chọn sẽ được đặt lại để bạn ôn tập từ đầu.</p>
+            <div class="flex items-center justify-end gap-2">
+                <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Hủy</button>
+                <button onclick="confirmReset()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-red-600 hover:bg-red-700 text-white transition">Đồng ý làm lại</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DỮ LIỆU 180 CÂU HỎI ĐẦY ĐỦ (CHƯƠNG 1 - 4) ---
+        const chapterNames = {
+            1: "Chương 1: Bản chất, chức năng của tài chính",
+            2: "Chương 2: Hệ thống tài chính",
+            3: "Chương 3: Thị trường tài chính",
+            4: "Chương 4: Tổ chức và hoạch định TCDN"
+        };
+
+        const rawQuestions = [
+            // ================= CHƯƠNG 1 (30 CÂU) =================
+            { c: 1, n: 1, q: "Theo quan điểm của kinh tế chính trị học Mác - Lênin, tài chính là:", o: ["Một công cụ quản lý kinh tế của Nhà nước", "Một phạm trù kinh tế khách quan thuộc phạm trù phân phối", "Một bộ phận của tiền tệ", "Một hình thức tích lũy tài sản"], a: 1 },
+            { c: 1, n: 2, q: "Tiền đề kinh tế quyết định sự ra đời của tài chính là:", o: ["Sự xuất hiện của Nhà nước", "Sự phát triển của lực lượng sản xuất", "Sự ra đời và phát triển của sản xuất hàng hóa, tiền tệ", "Sự phát triển của hệ thống ngân hàng"], a: 2 },
+            { c: 1, n: 3, q: "Tiền đề chính trị của tài chính là:", o: ["Sự phát triển của doanh nghiệp", "Sự hình thành các tổ chức tín dụng", "Sự ra đời của Nhà nước", "Sự xuất hiện của thị trường tài chính"], a: 2 },
+            { c: 1, n: 4, q: "Vai trò của Nhà nước đối với sự phát triển của tài chính là:", o: ["Quyết định sự tồn tại của tiền tệ", "Tạo hành lang pháp lý và điều tiết hoạt động tài chính", "Tạo ra của cải vật chất cho xã hội", "Trực tiếp tạo ra mọi nguồn tài chính"], a: 1 },
+            { c: 1, n: 5, q: "Biểu hiện bên ngoài của tài chính là:", o: ["Các quan hệ sở hữu trong xã hội", "Các hoạt động trao đổi hàng hóa", "Các hoạt động thu, chi bằng tiền của các chủ thể", "Hoạt động sản xuất kinh doanh"], a: 2 },
+            { c: 1, n: 6, q: "Đâu không phải là chủ thể tài chính trong nền kinh tế?", o: ["Nhà nước", "Doanh nghiệp", "Dân cư", "Hàng hóa"], a: 3 },
+            { c: 1, n: 7, q: "Nguồn tài chính được hiểu là:", o: ["Toàn bộ tiền mặt trong lưu thông", "Khả năng tài chính mà các chủ thể có thể khai thác, sử dụng", "Toàn bộ vốn vay ngân hàng", "Các khoản thuế của Nhà nước"], a: 1 },
+            { c: 1, n: 8, q: "Quỹ tiền tệ là:", o: ["Toàn bộ tài sản của doanh nghiệp", "Một lượng tiền được dành riêng cho mục đích tiết kiệm", "Một lượng nguồn tài chính đã được tập trung để sử dụng cho mục đích nhất định", "Toàn bộ vốn của nền kinh tế"], a: 2 },
+            { c: 1, n: 9, q: "Đặc điểm nào sau đây không phải của quỹ tiền tệ?", o: ["Luôn phản ánh quan hệ sở hữu", "Có mục đích sử dụng xác định", "Luôn vận động", "Luôn tồn tại dưới dạng hiện vật"], a: 3 },
+            { c: 1, n: 10, q: "Bản chất của tài chính là:", o: ["Các dòng tiền trong nền kinh tế", "Các quỹ tiền tệ của các chủ thể", "Các quan hệ kinh tế phát sinh trong quá trình phân phối các nguồn tài chính", "Toàn bộ hoạt động ngân hàng"], a: 2 },
+            { c: 1, n: 11, q: "Tài chính và tiền tệ khác nhau ở chỗ:", o: ["Tiền tệ là quan hệ kinh tế, tài chính là vật ngang giá chung", "Tiền tệ là vật ngang giá chung, tài chính là các quan hệ kinh tế trong phân phối", "Cả hai đều là quỹ tiền tệ", "Cả hai đều có cùng bản chất"], a: 1 },
+            { c: 1, n: 12, q: "Tài chính có bao nhiêu chức năng cơ bản?", o: ["Một", "Hai", "Ba", "Bốn"], a: 1 },
+            { c: 1, n: 13, q: "Hai chức năng cơ bản của tài chính là:", o: ["Huy động vốn và đầu tư", "Thanh toán và cất trữ", "Phân phối và giám đốc", "Tiết kiệm và tiêu dùng"], a: 2 },
+            { c: 1, n: 14, q: "Đối tượng của chức năng phân phối là:", o: ["Tiền mặt trong lưu thông", "Doanh thu doanh nghiệp", "Toàn bộ nguồn tài chính trong xã hội", "Vốn ngân sách nhà nước"], a: 2 },
+            { c: 1, n: 15, q: "Kết quả của chức năng phân phối là:", o: ["Hình thành và sử dụng các quỹ tiền tệ", "Làm tăng sản lượng hàng hóa", "Hình thành thị trường tài chính", "Tạo ra lợi nhuận cho doanh nghiệp"], a: 0 },
+            { c: 1, n: 16, q: "Đặc điểm nào không thuộc phân phối tài chính?", o: ["Diễn ra dưới hình thức giá trị", "Gắn với việc hình thành và sử dụng quỹ tiền tệ", "Diễn ra thường xuyên và liên tục", "Luôn làm thay đổi hình thái vật chất của hàng hóa"], a: 3 },
+            { c: 1, n: 17, q: "Phân phối lần đầu chủ yếu được thực hiện trong:", o: ["Khu vực lưu thông", "Khu vực sản xuất và cung ứng dịch vụ", "Khu vực ngân hàng", "Cơ quan hành chính nhà nước"], a: 1 },
+            { c: 1, n: 18, q: "Khoản nào sau đây được hình thành trong phân phối lần đầu?", o: ["Trợ cấp xã hội", "Học bổng sinh viên", "Quỹ tiền lương của doanh nghiệp", "Chi đầu tư công"], a: 2 },
+            { c: 1, n: 19, q: "Phân phối lại là:", o: ["Quá trình tạo ra sản phẩm mới", "Tiếp tục phân phối các khoản thu nhập và quỹ tiền tệ đã hình thành từ phân phối lần đầu", "Quá trình trao đổi hàng hóa", "Quá trình hình thành tiền tệ"], a: 1 },
+            { c: 1, n: 20, q: "Chức năng giám đốc của tài chính được hiểu là:", o: ["Kiểm tra bằng hiện vật", "Kiểm tra bằng đồng tiền đối với sự vận động của các nguồn tài chính", "Quản lý hoạt động mua bán hàng hóa", "Kiểm tra sản lượng sản xuất"], a: 1 },
+            { c: 1, n: 21, q: "Đối tượng của chức năng giám đốc là:", o: ["Các hoạt động thương mại", "Quá trình lưu thông hàng hóa", "Quá trình vận động của các nguồn tài chính và các quỹ tiền tệ", "Các hoạt động tiêu dùng"], a: 2 },
+            { c: 1, n: 22, q: "Đặc điểm nào không thuộc chức năng giám đốc?", o: ["Toàn diện", "Thường xuyên và liên tục", "Thực hiện bằng đồng tiền", "Chỉ thực hiện trong doanh nghiệp"], a: 3 },
+            { c: 1, n: 23, q: "Ở đâu có hoạt động tài chính thì:", o: ["Không nhất thiết phải có giám đốc tài chính", "Đều có sự xuất hiện của giám đốc tài chính", "Chỉ có hoạt động phân phối", "Chỉ có Nhà nước tham gia"], a: 1 },
+            { c: 1, n: 24, q: "Mối quan hệ giữa chức năng phân phối và chức năng giám đốc là:", o: ["Tồn tại độc lập với nhau", "Chức năng giám đốc thay thế chức năng phân phối", "Có mối quan hệ hữu cơ, tác động qua lại lẫn nhau", "Chức năng phân phối chỉ tồn tại trong Nhà nước"], a: 2 },
+            { c: 1, n: 25, q: "Chức năng nào là cơ sở để thực hiện chức năng giám đốc?", o: ["Chức năng thanh toán", "Chức năng phân phối", "Chức năng lưu thông", "Chức năng đầu tư"], a: 1 },
+            { c: 1, n: 26, q: "Doanh nghiệp nộp thuế thu nhập doanh nghiệp cho Nhà nước. Quan hệ này phản ánh:", o: ["Quan hệ tín dụng", "Quan hệ tài chính giữa doanh nghiệp và Nhà nước", "Quan hệ thương mại", "Quan hệ lao động"], a: 1 },
+            { c: 1, n: 27, q: "Một hộ gia đình nhận lương, sử dụng một phần để chi tiêu và phần còn lại gửi tiết kiệm ngân hàng. Hoạt động này phản ánh:", o: ["Chỉ có chức năng phân phối", "Chỉ có chức năng giám đốc", "Quá trình hình thành và sử dụng quỹ tiền tệ của dân cư", "Hoạt động tín dụng ngân hàng"], a: 2 },
+            { c: 1, n: 28, q: "Hoạt động nào sau đây thuộc phân phối lại?", o: ["Trả lương cho công nhân sản xuất", "Trả lãi vay ngân hàng", "Nhà nước sử dụng nguồn thu thuế để xây dựng bệnh viện công", "Khấu hao tài sản cố định"], a: 2 },
+            { c: 1, n: 29, q: "Trong các trường hợp sau, trường hợp nào thể hiện chức năng giám đốc của tài chính?", o: ["Doanh nghiệp vay vốn ngân hàng", "Doanh nghiệp thanh toán tiền mua vật liệu", "Phân tích báo cáo tài chính để đánh giá hiệu quả sử dụng vốn", "Nhà nước thu thuế"], a: 2 },
+            { c: 1, n: 30, q: "Ở đâu có hoạt động phân phối tài chính thì:", o: ["Không nhất thiết có giám đốc tài chính", "Luôn phát sinh chức năng giám đốc tài chính", "Chỉ phát sinh quan hệ tiền tệ", "Chỉ phát sinh các quỹ tiền tệ"], a: 1 },
+
+            // ================= CHƯƠNG 2 (50 CÂU) =================
+            { c: 2, n: 1, q: "Hệ thống tài chính là:", o: ["Tổng thể các ngân hàng trong nền kinh tế", "Tổng thể các hoạt động tài chính có mối liên hệ hữu cơ với nhau thông qua việc hình thành và sử dụng các quỹ tiền tệ", "Tổng thể các quỹ tài chính của Nhà nước", "Tổng thể các doanh nghiệp trong nền kinh tế"], a: 1 },
+            { c: 2, n: 2, q: "Khâu tài chính được hiểu là:", o: ["Một loại thuế của Nhà nước", "Một tổ chức tín dụng", "Nơi diễn ra các hoạt động tài chính gắn với một chủ thể hoặc lĩnh vực nhất định", "Một khoản chi ngân sách"], a: 2 },
+            { c: 2, n: 3, q: "Theo cách phân loại theo tụ điểm tài chính, hệ thống tài chính không bao gồm:", o: ["Ngân sách nhà nước", "Tài chính doanh nghiệp", "Tài chính hộ gia đình", "Thị trường lao động"], a: 3 },
+            { c: 2, n: 4, q: "Đặc điểm nào sau đây phản ánh tính thống nhất của hệ thống tài chính?", o: ["Các khâu tài chính hoàn toàn độc lập", "Các khâu tài chính đều hướng tới mục tiêu huy động và sử dụng hiệu quả nguồn tài chính", "Chỉ có ngân sách nhà nước tham gia phân phối tài chính", "Các khâu tài chính không liên quan đến nhau"], a: 1 },
+            { c: 2, n: 5, q: "Ngân sách nhà nước là quỹ tiền tệ tập trung lớn nhất của:", o: ["Doanh nghiệp", "Ngân hàng thương mại", "Nhà nước", "Dân cư"], a: 2 },
+            { c: 2, n: 6, q: "Đặc điểm nổi bật nhất của ngân sách nhà nước là:", o: ["Hình thành trên cơ sở tự nguyện", "Luôn gắn liền với quyền lực Nhà nước", "Hoạt động vì lợi nhuận", "Chỉ tồn tại trong khu vực công"], a: 1 },
+            { c: 2, n: 7, q: "Vai trò nào dưới đây không thuộc ngân sách nhà nước?", o: ["Điều tiết nền kinh tế", "Thực hiện các mục tiêu xã hội", "Huy động và phân phối nguồn lực tài chính", "Tối đa hóa lợi nhuận"], a: 3 },
+            { c: 2, n: 8, q: "Nguồn thu chiếm tỷ trọng lớn nhất trong thu ngân sách nhà nước là:", o: ["Viện trợ", "Thuế, phí và lệ phí", "Bán tài sản công", "Vay nợ"], a: 1 },
+            { c: 2, n: 9, q: "Thuế có đặc điểm là:", o: ["Có hoàn trả trực tiếp", "Mang tính tự nguyện", "Bắt buộc và không hoàn trả trực tiếp", "Chỉ áp dụng với doanh nghiệp"], a: 2 },
+            { c: 2, n: 10, q: "Khoản nào sau đây thuộc thu không thường xuyên của ngân sách nhà nước?", o: ["Thuế GTGT", "Thuế TNDN", "Phí và lệ phí", "Viện trợ không hoàn lại"], a: 3 },
+            { c: 2, n: 11, q: "Tỷ suất doanh lợi của nền kinh tế ảnh hưởng trực tiếp đến:", o: ["Khả năng tạo nguồn thu ngân sách nhà nước", "Diện tích lãnh thổ quốc gia", "Tỷ lệ sinh dân số", "Điều kiện tự nhiên"], a: 0 },
+            { c: 2, n: 12, q: "Khoản chi nhằm tạo năng lực sản xuất mới cho nền kinh tế là:", o: ["Chi thường xuyên", "Chi đầu tư phát triển", "Chi viện trợ", "Chi trả nợ lãi"], a: 1 },
+            { c: 2, n: 13, q: "Chi trả lương cho cán bộ, công chức thuộc nhóm:", o: ["Chi đầu tư phát triển", "Chi dự trữ quốc gia", "Chi thường xuyên", "Chi viện trợ"], a: 2 },
+            { c: 2, n: 14, q: "Một trong những nguyên tắc tổ chức chi NSNN là:", o: ["Chi vượt khả năng nguồn thu", "Gắn chặt khoản thu để bố trí khoản chi", "Tăng chi bằng mọi giá", "Không cần dự toán"], a: 1 },
+            { c: 2, n: 15, q: "Trạng thái bội chi ngân sách xảy ra khi:", o: ["Thu bằng chi", "Thu lớn hơn chi", "Chi lớn hơn thu", "Thu bằng 0"], a: 2 },
+            { c: 2, n: 16, q: "Doanh nghiệp được thành lập nhằm mục đích chủ yếu là:", o: ["Quản lý hành chính nhà nước", "Hoạt động xã hội", "Kinh doanh và tìm kiếm lợi nhuận", "Thu thuế"], a: 2 },
+            { c: 2, n: 17, q: "Doanh nghiệp nào do một cá nhân làm chủ và chịu trách nhiệm vô hạn?", o: ["Công ty cổ phần", "Công ty TNHH", "Doanh nghiệp tư nhân", "Công ty hợp danh"], a: 2 },
+            { c: 2, n: 18, q: "Loại hình doanh nghiệp có vốn điều lệ được chia thành các cổ phần là:", o: ["Công ty hợp danh", "Doanh nghiệp tư nhân", "Công ty TNHH", "Công ty cổ phần"], a: 3 },
+            { c: 2, n: 19, q: "Mục tiêu hiện đại của tài chính doanh nghiệp là:", o: ["Tối đa hóa sản lượng", "Tối đa hóa doanh thu", "Tối đa hóa giá trị doanh nghiệp", "Tối đa hóa lao động"], a: 2 },
+            { c: 2, n: 20, q: "Nội dung nào không thuộc tài chính doanh nghiệp?", o: ["Huy động vốn", "Đầu tư sử dụng vốn", "Quản lý doanh thu, chi phí", "Ban hành chính sách tiền tệ"], a: 3 },
+            { c: 2, n: 21, q: "Quan hệ tài chính giữa doanh nghiệp và Nhà nước chủ yếu thể hiện qua:", o: ["Nộp thuế", "Trả lương", "Trả cổ tức", "Bán hàng"], a: 0 },
+            { c: 2, n: 22, q: "Chức năng cơ bản nhất của tài chính trung gian là:", o: ["Thu thuế", "Dẫn vốn trong nền kinh tế", "Ban hành luật", "Điều hành ngân sách"], a: 1 },
+            { c: 2, n: 23, q: "Tổ chức nào thuộc nhóm tổ chức nhận tiền gửi?", o: ["Công ty bảo hiểm", "Quỹ đầu tư", "Ngân hàng thương mại", "Công ty chứng khoán"], a: 2 },
+            { c: 2, n: 24, q: "Tổ chức tiết kiệm theo hợp đồng bao gồm:", o: ["Công ty tài chính", "Ngân hàng thương mại", "Doanh nghiệp bảo hiểm", "Công ty chứng khoán"], a: 2 },
+            { c: 2, n: 25, q: "Quỹ đầu tư thuộc nhóm:", o: ["Trung gian đầu tư", "Tổ chức nhận tiền gửi", "Ngân sách nhà nước", "Doanh nghiệp sản xuất"], a: 0 },
+            { c: 2, n: 26, q: "Tài chính dân cư phản ánh các quan hệ tài chính của:", o: ["Chính phủ", "Doanh nghiệp nhà nước", "Cá nhân, hộ gia đình, trang trại, hợp tác xã", "Ngân hàng trung ương"], a: 2 },
+            { c: 2, n: 27, q: "Nguồn tài chính dân cư chủ yếu được hình thành từ:", o: ["Thu nhập", "Phát hành trái phiếu", "Viện trợ quốc tế", "Ngân sách nhà nước"], a: 0 },
+            { c: 2, n: 28, q: "Vai trò quan trọng của tài chính dân cư là:", o: ["Điều hành chính sách tiền tệ", "Tạo nguồn vốn cho đầu tư phát triển", "Ban hành pháp luật", "Kiểm soát tỷ giá"], a: 1 },
+            { c: 2, n: 29, q: "Mục tiêu hoạt động chủ yếu của các tổ chức xã hội là:", o: ["Tối đa hóa lợi nhuận", "Tăng thị phần", "Phục vụ mục tiêu xã hội và cộng đồng", "Huy động vốn đầu tư"], a: 2 },
+            { c: 2, n: 30, q: "Tài chính các tổ chức xã hội được hình thành từ nguồn nào?", o: ["Hội phí và các khoản tài trợ", "Phát hành tiền", "Thuế xuất khẩu", "Cổ tức cổ phần"], a: 0 },
+            { c: 2, n: 31, q: "Tài chính đối ngoại phản ánh quan hệ tài chính giữa:", o: ["Các doanh nghiệp trong nước", "Quốc gia với các chủ thể nước ngoài", "Các địa phương trong nước", "Các bộ ngành"], a: 1 },
+            { c: 2, n: 32, q: "Mục đích quan trọng nhất của tài chính đối ngoại là:", o: ["Tăng dân số", "Mở rộng xuất khẩu lao động", "Bổ sung nguồn vốn cho phát triển kinh tế", "Tăng dự trữ vàng"], a: 2 },
+            { c: 2, n: 33, q: "Hình thức huy động vốn nước ngoài mà nhà đầu tư trực tiếp quản lý hoạt động đầu tư là:", o: ["ODA", "FPI", "FDI", "Viện trợ nhân đạo"], a: 2 },
+            { c: 2, n: 34, q: "ODA là viết tắt của:", o: ["Đầu tư gián tiếp nước ngoài", "Hỗ trợ phát triển chính thức", "Quỹ đầu tư quốc tế", "Tổ chức phát triển kinh tế"], a: 1 },
+            { c: 2, n: 35, q: "FPI là hình thức:", o: ["Đầu tư trực tiếp nước ngoài", "Viện trợ không hoàn lại", "Đầu tư gián tiếp nước ngoài", "Cho vay thương mại"], a: 2 },
+            { c: 2, n: 36, q: "Kiều hối thuộc nội dung của:", o: ["Tài chính doanh nghiệp", "Tài chính đối ngoại", "Tài chính trung gian", "Ngân sách nhà nước"], a: 1 },
+            { c: 2, n: 37, q: "Yếu tố tác động trực tiếp đến tài chính đối ngoại là:", o: ["Tỷ giá hối đoái", "Mật độ dân số", "Địa hình", "Thời tiết"], a: 0 },
+            { c: 2, n: 38, q: "Khâu tài chính giữ vị trí trung tâm của hệ thống tài chính quốc gia là:", o: ["Tài chính doanh nghiệp", "Tài chính đối ngoại", "Ngân sách nhà nước", "Tài chính dân cư"], a: 2 },
+            { c: 2, n: 39, q: "Khâu tài chính trực tiếp tạo ra của cải vật chất và dịch vụ cho xã hội là:", o: ["Tài chính doanh nghiệp", "Tài chính trung gian", "Tài chính đối ngoại", "Tài chính nhà nước"], a: 0 },
+            { c: 2, n: 40, q: "Tài chính trung gian đóng vai trò:", o: ["Chủ thể sản xuất trực tiếp", "Cầu nối giữa người có vốn và người cần vốn", "Cơ quan quản lý nhà nước", "Chủ thể thu thuế"], a: 1 },
+            { c: 2, n: 41, q: "Một trong các mối quan hệ tài chính của doanh nghiệp là quan hệ với:", o: ["Nhà nước", "Ngân hàng trung ương", "Quốc hội", "Chính quyền địa phương"], a: 0 },
+            { c: 2, n: 42, q: "Quan hệ tài chính nội bộ doanh nghiệp bao gồm:", o: ["Trích lập và sử dụng các quỹ", "Xuất nhập khẩu hàng hóa", "Quan hệ ngoại giao", "Thu thuế"], a: 0 },
+            { c: 2, n: 43, q: "Công ty bảo hiểm có vai trò chủ yếu là:", o: ["Phát hành tiền", "Chia sẻ và phân tán rủi ro", "Thu thuế", "Điều hành lãi suất"], a: 1 },
+            { c: 2, n: 44, q: "Công ty tài chính là:", o: ["Tổ chức tín dụng phi ngân hàng", "Ngân hàng trung ương", "Cơ quan ngân sách", "Quỹ công"], a: 0 },
+            { c: 2, n: 45, q: "Công ty chứng khoán tham gia chủ yếu vào:", o: ["Thị trường lao động", "Thị trường chứng khoán", "Ngân sách nhà nước", "Quản lý hành chính"], a: 1 },
+            { c: 2, n: 46, q: "Hợp tác xã trong chương này được xếp vào:", o: ["Tài chính doanh nghiệp", "Tài chính dân cư", "Tài chính trung gian", "Tài chính công"], a: 1 },
+            { c: 2, n: 47, q: "Tài chính đối ngoại góp phần:", o: ["Thu hẹp hội nhập kinh tế", "Bổ sung nguồn lực từ bên ngoài", "Hạn chế đầu tư quốc tế", "Giảm giao lưu kinh tế"], a: 1 },
+            { c: 2, n: 48, q: "Tính độc lập tương đối của các khâu tài chính thể hiện ở chỗ:", o: ["Không liên hệ với nhau", "Có nguồn hình thành và cơ chế hoạt động riêng", "Chỉ hoạt động trong khu vực nhà nước", "Chỉ tồn tại trong kinh tế thị trường"], a: 1 },
+            { c: 2, n: 49, q: "Hệ thống tài chính quốc gia vận hành hiệu quả nhằm:", o: ["Tăng thuế tối đa", "Đóng cửa nền kinh tế", "Huy động và sử dụng hiệu quả các nguồn lực tài chính", "Giảm quy mô doanh nghiệp"], a: 2 },
+            { c: 2, n: 50, q: "Mối quan hệ giữa các khâu tài chính trong hệ thống tài chính quốc gia là:", o: ["Tách biệt hoàn toàn", "Chỉ phát sinh khi có đầu tư nước ngoài", "Có quan hệ chặt chẽ và tác động qua lại lẫn nhau", "Chỉ thông qua ngân sách nhà nước"], a: 2 },
+
+            // ================= CHƯƠNG 3 (50 CÂU) =================
+            { c: 3, n: 1, q: "Thị trường tài chính là:", o: ["Nơi diễn ra hoạt động mua bán hàng hóa", "Nơi diễn ra hoạt động trao đổi, mua bán quyền sử dụng các nguồn tài chính", "Nơi diễn ra hoạt động mua bán bất động sản", "Nơi thực hiện các hoạt động thu thuế"], a: 1 },
+            { c: 3, n: 2, q: "Đối tượng của thị trường tài chính là:", o: ["Hàng hóa", "Tiền tệ", "Quyền sử dụng các nguồn tài chính", "Ngoại tệ"], a: 2 },
+            { c: 3, n: 3, q: "Công cụ của thị trường tài chính là:", o: ["Chứng khoán và các giấy tờ có giá", "Hàng hóa", "Đất đai", "Lao động"], a: 0 },
+            { c: 3, n: 4, q: "Giá cả của quyền sử dụng nguồn tài chính được biểu hiện dưới hình thức:", o: ["Giá bán hàng hóa", "Tiền công lao động", "Lợi tức tiền vay, cổ tức, lợi tức trái phiếu", "Giá trị gia tăng"], a: 2 },
+            { c: 3, n: 5, q: "Chức năng cơ bản nhất của thị trường tài chính là:", o: ["Dẫn nguồn tài chính từ nơi thừa vốn đến nơi thiếu vốn", "Thu thuế", "Kiểm soát lạm phát", "Quản lý doanh nghiệp"], a: 0 },
+            { c: 3, n: 6, q: "Một trong những chức năng của thị trường tài chính là:", o: ["Kích thích tiết kiệm và đầu tư", "Kiểm toán doanh nghiệp", "Quản lý sản xuất", "Thu ngân sách nhà nước"], a: 0 },
+            { c: 3, n: 7, q: "Thị trường tài chính góp phần:", o: ["Gia tăng tính thanh khoản cho tài sản tài chính", "Giảm lượng tiền lưu thông", "Tăng thuế", "Giảm đầu tư"], a: 0 },
+            { c: 3, n: 8, q: "Một trong những vai trò của thị trường tài chính là:", o: ["Tạo lập nguồn vốn cho nền kinh tế", "Quản lý nhân sự", "Kiểm toán doanh nghiệp", "Điều hành sản xuất"], a: 0 },
+            { c: 3, n: 9, q: "Theo phương thức huy động nguồn tài chính, thị trường tài chính gồm:", o: ["Thị trường sơ cấp và thứ cấp", "Thị trường nợ và thị trường vốn cổ phần", "Thị trường chính thức và phi chính thức", "Thị trường vốn và thị trường tiền tệ"], a: 1 },
+            { c: 3, n: 10, q: "Thị trường nợ là nơi phát hành và mua bán:", o: ["Chứng khoán vốn", "Cổ phiếu ưu đãi", "Các trái khoán, chứng khoán nợ", "Chứng chỉ quỹ"], a: 2 },
+            { c: 3, n: 11, q: "Thị trường vốn cổ phần là nơi phát hành và giao dịch:", o: ["Trái phiếu doanh nghiệp", "Tín phiếu kho bạc", "Các chứng khoán vốn", "Hối phiếu"], a: 2 },
+            { c: 3, n: 12, q: "Theo sự luân chuyển các nguồn tài chính, thị trường tài chính gồm:", o: ["Thị trường tiền tệ và thị trường vốn", "Thị trường sơ cấp và thị trường thứ cấp", "Thị trường chính thức và phi chính thức", "Thị trường nợ và thị trường vốn cổ phần"], a: 1 },
+            { c: 3, n: 13, q: "Thị trường sơ cấp là nơi:", o: ["Mua bán chứng khoán mới phát hành", "Mua bán chứng khoán đã phát hành", "Cho vay liên ngân hàng", "Giao dịch ngoại tệ"], a: 0 },
+            { c: 3, n: 14, q: "Thị trường thứ cấp là nơi:", o: ["Phát hành chứng khoán lần đầu", "Mua bán lại chứng khoán đã phát hành", "Phát hành tiền", "Huy động vốn ngân sách"], a: 1 },
+            { c: 3, n: 15, q: "Theo tính chất pháp lý, thị trường tài chính gồm:", o: ["Thị trường tiền tệ và thị trường vốn", "Thị trường sơ cấp và thứ cấp", "Thị trường chính thức và thị trường phi chính thức", "Thị trường nợ và thị trường vốn cổ phần"], a: 2 },
+            { c: 3, n: 16, q: "Thị trường chính thức là thị trường:", o: ["Hoạt động theo quy định của Nhà nước", "Hoạt động tự phát", "Không chịu sự quản lý của pháp luật", "Chỉ có các cá nhân tham gia"], a: 0 },
+            { c: 3, n: 17, q: "Thị trường phi chính thức là thị trường:", o: ["Có sở giao dịch", "Có cơ chế pháp lý hoàn chỉnh", "Hình thành trên cơ sở thỏa thuận giữa các bên", "Chỉ có ngân hàng tham gia"], a: 2 },
+            { c: 3, n: 18, q: "Theo thời gian sử dụng nguồn tài chính, thị trường tài chính gồm:", o: ["Thị trường sơ cấp và thứ cấp", "Thị trường chính thức và phi chính thức", "Thị trường tiền tệ và thị trường vốn", "Thị trường cổ phiếu và trái phiếu"], a: 2 },
+            { c: 3, n: 19, q: "Thị trường tiền tệ là nơi giao dịch:", o: ["Công cụ tài chính ngắn hạn", "Công cụ tài chính dài hạn", "Bất động sản", "Hàng hóa"], a: 0 },
+            { c: 3, n: 20, q: "Thị trường vốn là nơi giao dịch:", o: ["Công cụ tài chính dưới 1 năm", "Công cụ tài chính trung và dài hạn", "Ngoại tệ", "Hàng hóa"], a: 1 },
+            { c: 3, n: 21, q: "Một chức năng của thị trường tiền tệ là:", o: ["Cung cấp vốn tín dụng ngắn hạn", "Phát hành cổ phiếu", "Thành lập doanh nghiệp", "Thu thuế"], a: 0 },
+            { c: 3, n: 22, q: "Công cụ nào sau đây thuộc công cụ chiết khấu?", o: ["Chứng chỉ tiền gửi", "REPO", "Tín phiếu kho bạc", "Trái phiếu doanh nghiệp"], a: 2 },
+            { c: 3, n: 23, q: "Công cụ nào sau đây thuộc công cụ chiết khấu?", o: ["Hối phiếu", "Cổ phiếu", "Trái phiếu", "Chứng chỉ quỹ"], a: 0 },
+            { c: 3, n: 24, q: "Công cụ nào sau đây thuộc công cụ mang lãi suất?", o: ["Hối phiếu", "Chấp phiếu ngân hàng", "Chứng chỉ tiền gửi", "Tín phiếu kho bạc"], a: 2 },
+            { c: 3, n: 25, q: "REPO là:", o: ["Hợp đồng quyền chọn", "Hợp đồng mua lại", "Chứng chỉ tiền gửi", "Hối phiếu"], a: 1 },
+            { c: 3, n: 26, q: "Thành viên nào giữ vai trò điều tiết thị trường tiền tệ?", o: ["Kho bạc Nhà nước", "Nhà đầu tư", "Ngân hàng Trung ương", "Doanh nghiệp"], a: 2 },
+            { c: 3, n: 27, q: "Thành viên tham gia chủ yếu trên thị trường tiền tệ là:", o: ["Công ty xây dựng", "Ngân hàng thương mại", "Hợp tác xã", "Hộ gia đình"], a: 1 },
+            { c: 3, n: 28, q: "Đối tượng của thị trường vốn là:", o: ["Quyền sử dụng nguồn tài chính trung và dài hạn", "Ngoại tệ", "Hàng hóa", "Quyền sử dụng đất"], a: 0 },
+            { c: 3, n: 29, q: "Công cụ nào sau đây thuộc thị trường vốn?", o: ["Tín phiếu kho bạc", "Hối phiếu", "Cổ phiếu", "Chấp phiếu ngân hàng"], a: 2 },
+            { c: 3, n: 30, q: "Thị trường vốn gồm:", o: ["Thị trường vay dài hạn, thị trường tín dụng thuê mua và thị trường chứng khoán", "Thị trường ngoại hối", "Thị trường tiền gửi", "Thị trường liên ngân hàng"], a: 0 },
+            { c: 3, n: 31, q: "Thị trường chứng khoán là nơi giao dịch:", o: ["Chứng khoán trung và dài hạn", "Hàng hóa", "Ngoại tệ", "Quyền sử dụng đất"], a: 0 },
+            { c: 3, n: 32, q: "Chức năng quan trọng nhất của thị trường chứng khoán là:", o: ["Huy động vốn cho nền kinh tế", "Thu thuế", "Quản lý doanh nghiệp", "Quản lý lao động"], a: 0 },
+            { c: 3, n: 33, q: "Một trong những nguyên tắc hoạt động của thị trường chứng khoán là:", o: ["Nguyên tắc độc quyền", "Nguyên tắc công khai", "Nguyên tắc bao cấp", "Nguyên tắc tập trung hóa"], a: 1 },
+            { c: 3, n: 34, q: "Giá chứng khoán được xác định theo nguyên tắc:", o: ["Bình quân giá", "Đấu giá", "Chỉ định", "Thỏa thuận bắt buộc"], a: 1 },
+            { c: 3, n: 35, q: "Mọi giao dịch trên thị trường chứng khoán tập trung phải thông qua:", o: ["Công ty chứng khoán", "Kho bạc Nhà nước", "Doanh nghiệp", "Hợp tác xã"], a: 0 },
+            { c: 3, n: 36, q: "Chứng khoán là:", o: ["Hàng hóa đặc biệt", "Giấy xác nhận quyền và lợi ích hợp pháp của người sở hữu", "Hóa đơn bán hàng", "Công cụ thanh toán"], a: 1 },
+            { c: 3, n: 37, q: "Căn cứ vào tính chất huy động vốn, chứng khoán gồm:", o: ["Chứng khoán vốn, chứng khoán nợ và chứng khoán phái sinh", "Chứng khoán Chính phủ và doanh nghiệp", "Chứng khoán ghi danh và vô danh", "Chứng khoán niêm yết và chưa niêm yết"], a: 0 },
+            { c: 3, n: 38, q: "Chứng khoán vốn tiêu biểu là:", o: ["Trái phiếu", "Tín phiếu", "Cổ phiếu", "Hối phiếu"], a: 2 },
+            { c: 3, n: 39, q: "Chứng khoán nợ tiêu biểu là:", o: ["Cổ phiếu thường", "Cổ phiếu ưu đãi", "Trái phiếu", "Chứng chỉ quỹ"], a: 2 },
+            { c: 3, n: 40, q: "Chủ sở hữu cổ phiếu là:", o: ["Chủ nợ", "Chủ sở hữu một phần doanh nghiệp", "Người cho thuê tài sản", "Người bảo lãnh"], a: 1 },
+            { c: 3, n: 41, q: "Người mua trái phiếu là:", o: ["Chủ sở hữu doanh nghiệp", "Cổ đông", "Chủ nợ", "Thành viên hội đồng quản trị"], a: 2 },
+            { c: 3, n: 42, q: "Cổ tức của cổ phiếu thường:", o: ["Cố định", "Do Nhà nước quy định", "Không cố định", "Luôn bằng lãi suất ngân hàng"], a: 2 },
+            { c: 3, n: 43, q: "Cổ phiếu ưu đãi có đặc điểm:", o: ["Cổ tức cố định", "Không được nhận cổ tức", "Không có giá trị", "Luôn được biểu quyết"], a: 0 },
+            { c: 3, n: 44, q: "Trái phiếu có đặc điểm:", o: ["Không có thời hạn", "Có thời hạn hoàn trả vốn", "Không được trả lãi", "Không được chuyển nhượng"], a: 1 },
+            { c: 3, n: 45, q: "Chứng chỉ quỹ đầu tư xác nhận:", o: ["Quyền sở hữu doanh nghiệp", "Quyền sở hữu vốn góp trong quỹ đầu tư", "Quyền sử dụng đất", "Quyền vay vốn"], a: 1 },
+            { c: 3, n: 46, q: "Quỹ chỉ phát hành chứng chỉ quỹ một lần được gọi là:", o: ["Quỹ mở", "Quỹ đóng", "Quỹ hỗn hợp", "Quỹ tín dụng"], a: 1 },
+            { c: 3, n: 47, q: "Chứng khoán phái sinh được hình thành dựa trên:", o: ["Tài sản cơ sở", "Tiền mặt", "Quỹ đầu tư", "Vàng vật chất"], a: 0 },
+            { c: 3, n: 48, q: "Hợp đồng tương lai là:", o: ["Hợp đồng mua bán được chuẩn hóa và giao dịch trên thị trường tập trung", "Hợp đồng vay vốn", "Hợp đồng lao động", "Hợp đồng bảo hiểm"], a: 0 },
+            { c: 3, n: 49, q: "Hợp đồng quyền chọn cho phép người mua:", o: ["Có quyền nhưng không có nghĩa vụ thực hiện giao dịch", "Bắt buộc thực hiện giao dịch", "Cho vay vốn", "Phát hành cổ phiếu"], a: 0 },
+            { c: 3, n: 50, q: "Hợp đồng hoán đổi là:", o: ["Hợp đồng phát hành cổ phiếu", "Hợp đồng trao đổi dòng tiền hoặc nghĩa vụ tài chính giữa các bên", "Hợp đồng bảo hiểm", "Hợp đồng ký gửi hàng hóa"], a: 1 },
+
+            // ================= CHƯƠNG 4 (50 CÂU) =================
+            { c: 4, n: 1, q: "Tổ chức tài chính doanh nghiệp được hiểu là:", o: ["Quá trình tổ chức bộ máy kế toán và thực hiện ghi chép các nghiệp vụ kinh tế phát sinh.", "Quá trình tổ chức, huy động, phân bổ, sử dụng và kiểm soát các nguồn lực tài chính phục vụ hoạt động của doanh nghiệp.", "Quá trình xác định giá bán sản phẩm và dịch vụ của doanh nghiệp.", "Quá trình quản lý lao động và tiền lương trong doanh nghiệp."], a: 1 },
+            { c: 4, n: 2, q: "Nhân tố nào sau đây ảnh hưởng đến tổ chức tài chính doanh nghiệp?", o: ["Hình thức pháp lý tổ chức doanh nghiệp.", "Đặc điểm kinh tế - kỹ thuật của ngành kinh doanh.", "Môi trường kinh doanh.", "Cả A, B và C."], a: 3 },
+            { c: 4, n: 3, q: "Đặc điểm nào sau đây có ảnh hưởng trực tiếp đến nhu cầu vốn của doanh nghiệp xây dựng?", o: ["Thời gian thi công công trình thường kéo dài.", "Doanh nghiệp không cần dự trữ vật tư.", "Doanh thu luôn được thu ngay khi phát sinh chi phí.", "Doanh nghiệp không cần sử dụng vốn lưu động."], a: 0 },
+            { c: 4, n: 4, q: "Nguyên tắc hạch toán kinh doanh trong tổ chức tài chính doanh nghiệp yêu cầu:", o: ["Doanh nghiệp chỉ quan tâm đến doanh thu mà không cần kiểm soát chi phí.", "Doanh nghiệp phải bảo đảm hoạt động kinh doanh có hiệu quả, lấy thu bù chi và hướng tới lợi nhuận.", "Doanh nghiệp chỉ sử dụng vốn chủ sở hữu.", "Doanh nghiệp không được sử dụng vốn vay."], a: 1 },
+            { c: 4, n: 5, q: "Nội dung nào sau đây thuộc tổ chức tài chính doanh nghiệp?", o: ["Quản lý và sử dụng vốn kinh doanh.", "Quản lý chi phí sản xuất kinh doanh và giá thành sản phẩm.", "Quản lý doanh thu, lợi nhuận và tái đầu tư.", "Cả A, B và C."], a: 3 },
+            { c: 4, n: 6, q: "Nguồn nào sau đây có thể được sử dụng để tái đầu tư phát triển doanh nghiệp?", o: ["Lợi nhuận giữ lại.", "Quỹ đầu tư phát triển.", "Vốn huy động từ bên ngoài.", "Cả A, B và C."], a: 3 },
+            { c: 4, n: 7, q: "Đối với doanh nghiệp xây dựng, việc tái đầu tư phát triển có thể hướng đến mục tiêu nào sau đây?", o: ["Đầu tư máy móc, thiết bị thi công.", "Đổi mới công nghệ và nâng cao năng lực thi công.", "Mở rộng thị trường và năng lực tham gia đấu thầu.", "Cả A, B và C."], a: 3 },
+            { c: 4, n: 8, q: "Nguyên tắc giữ chữ tín trong tổ chức tài chính doanh nghiệp thể hiện rõ nhất ở hoạt động nào?", o: ["Thực hiện đúng cam kết thanh toán với nhà cung cấp và chủ nợ.", "Tăng vay nợ mà không cần quan tâm đến khả năng trả nợ.", "Trì hoãn thanh toán các khoản nợ đến hạn.", "Không công khai thông tin tài chính với các chủ thể có quyền tiếp cận."], a: 0 },
+            { c: 4, n: 9, q: "Hoạch định tài chính doanh nghiệp là quá trình:", o: ["Ghi nhận các nghiệp vụ kinh tế đã phát sinh.", "Phân tích, dự báo và xây dựng phương án tài chính nhằm thực hiện mục tiêu kinh doanh trong tương lai.", "Kiểm kê tài sản vào cuối năm tài chính.", "Chỉ xác định lợi nhuận sau thuế của doanh nghiệp."], a: 1 },
+            { c: 4, n: 10, q: "Mục đích chủ yếu của hoạch định tài chính doanh nghiệp là:", o: ["Chủ động xác định nhu cầu vốn và phương án huy động, sử dụng vốn.", "Loại bỏ hoàn toàn mọi rủi ro trong kinh doanh.", "Bảo đảm doanh nghiệp không phát sinh nợ phải trả.", "Chỉ phục vụ công tác lập báo cáo tài chính."], a: 0 },
+            { c: 4, n: 11, q: "Nội dung nào sau đây là căn cứ bên trong để hoạch định tài chính?", o: ["Năng lực sản xuất và trình độ công nghệ.", "Chính sách tiền tệ của Nhà nước.", "Tình hình biến động lãi suất thị trường.", "Chính sách thuế của Nhà nước."], a: 0 },
+            { c: 4, n: 12, q: "Nội dung nào sau đây là căn cứ bên ngoài để hoạch định tài chính?", o: ["Năng lực quản lý nội bộ.", "Trình độ nhân lực của doanh nghiệp.", "Môi trường kinh tế, chính trị và pháp luật.", "Khả năng sản xuất hiện có."], a: 2 },
+            { c: 4, n: 13, q: "Trong quy trình hoạch định tài chính, việc xác định nhu cầu vốn nhằm:", o: ["Xác định lượng vốn cần thiết để thực hiện kế hoạch hoạt động kinh doanh.", "Xác định số lượng lao động cần tuyển dụng.", "Xác định mức khấu hao tài sản cố định trong quá khứ.", "Xác định số thuế đã nộp trong kỳ trước."], a: 0 },
+            { c: 4, n: 14, q: "Khi dự báo nhu cầu vốn cho một công trình xây dựng, yếu tố nào cần được xem xét đặc biệt?", o: ["Tiến độ thi công và nghiệm thu.", "Kế hoạch mua sắm vật tư, thiết bị.", "Tiến độ thanh toán của chủ đầu tư.", "Cả A, B và C."], a: 3 },
+            { c: 4, n: 15, q: "Hoạch định tài chính doanh nghiệp có đặc điểm nào sau đây?", o: ["Chỉ thực hiện một lần khi thành lập doanh nghiệp.", "Là quá trình liên tục, có thể điều chỉnh khi điều kiện kinh doanh thay đổi.", "Không cần căn cứ vào mục tiêu kinh doanh.", "Không liên quan đến các kế hoạch tác nghiệp."], a: 1 },
+            { c: 4, n: 16, q: "Bước cuối cùng trong quy trình hoạch định tài chính được trình bày trong giáo trình là:", o: ["Xác định mục tiêu kinh doanh.", "Dự báo nhu cầu vốn.", "Đánh giá và điều chỉnh kế hoạch tài chính.", "Phân tích môi trường kinh doanh."], a: 2 },
+            { c: 4, n: 17, q: "Nếu doanh nghiệp dự báo thiếu nhu cầu vốn để triển khai công trình, hậu quả nào có thể xảy ra?", o: ["Công trình có thể bị gián đoạn do thiếu vốn thanh toán vật tư, nhân công và chi phí thi công.", "Khả năng thanh toán luôn được cải thiện.", "Chi phí tài chính chắc chắn giảm.", "Doanh nghiệp không cần sử dụng vốn lưu động."], a: 0 },
+            { c: 4, n: 18, q: "Phân tích tài chính doanh nghiệp là quá trình:", o: ["Chỉ kiểm tra tính hợp pháp của chứng từ kế toán.", "Vận dụng các phương pháp phân tích để đánh giá tình hình tài chính, hiệu quả hoạt động và khả năng phát triển của doanh nghiệp.", "Chỉ xác định số thuế phải nộp.", "Chỉ đánh giá tình hình doanh thu."], a: 1 },
+            { c: 4, n: 19, q: "Chủ thể nào sau đây quan tâm đến khả năng trả nợ của doanh nghiệp?", o: ["Chủ nợ và tổ chức tín dụng.", "Nhà đầu tư.", "Nhà quản lý.", "Cả A, B và C đều có thể quan tâm."], a: 3 },
+            { c: 4, n: 20, q: "Căn cứ quan trọng nhất để phân tích tình hình tài chính doanh nghiệp là:", o: ["Báo cáo tài chính.", "Kế hoạch tuyển dụng lao động.", "Nội quy lao động.", "Biên bản họp nội bộ không liên quan đến tài chính."], a: 0 },
+            { c: 4, n: 21, q: "Yêu cầu nào sau đây cần được bảo đảm khi sử dụng dữ liệu phân tích tài chính?", o: ["Chính xác, đầy đủ và có khả năng so sánh.", "Chỉ cần số liệu có giá trị lớn.", "Có thể bỏ qua các khoản mục bất thường.", "Có thể thay đổi số liệu tùy theo mục đích phân tích."], a: 0 },
+            { c: 4, n: 22, q: "Hiệu chỉnh dữ liệu kế toán phục vụ phân tích nhằm:", o: ["Làm tăng lợi nhuận kế toán.", "Làm cho số liệu phù hợp hơn với mục tiêu phân tích nhưng vẫn bảo đảm trung thực, khách quan và có căn cứ.", "Xóa bỏ các khoản nợ phải trả.", "Thay đổi số liệu để đạt kết quả mong muốn."], a: 1 },
+            { c: 4, n: 23, q: "Phương pháp so sánh trong phân tích tài chính được sử dụng để:", o: ["Đánh giá sự biến động của chỉ tiêu giữa các kỳ hoặc so với kế hoạch, chuẩn tham chiếu.", "Xác định chính xác nguyên nhân của mọi biến động mà không cần phân tích thêm.", "Thay thế hoàn toàn báo cáo tài chính.", "Xác định giá trị thị trường của cổ phiếu."], a: 0 },
+            { c: 4, n: 24, q: "Điều kiện quan trọng khi sử dụng phương pháp so sánh là:", o: ["Các chỉ tiêu so sánh phải bảo đảm tính tương đồng về nội dung và phương pháp tính.", "Số liệu các kỳ có thể sử dụng đơn vị tính khác nhau mà không cần quy đổi.", "Có thể so sánh các chỉ tiêu không cùng bản chất.", "Không cần xác định kỳ gốc so sánh."], a: 0 },
+            { c: 4, n: 25, q: "Phương pháp thay thế liên hoàn thường được sử dụng để:", o: ["Xác định mức độ ảnh hưởng của từng nhân tố đến sự biến động của một chỉ tiêu tổng hợp.", "Xác định giá thị trường cổ phiếu.", "Dự báo thời tiết.", "Xác định số lượng lao động cần tuyển."], a: 0 },
+            { c: 4, n: 26, q: "Phương pháp hồi quy đơn có dạng tổng quát:", o: ["Y = a + bx", "Y = a × b × c", "Y = a - b", "Y = x / Y"], a: 0 },
+            { c: 4, n: 27, q: "Phương pháp Dupont có tác dụng chủ yếu là:", o: ["Phân tích các nhân tố cấu thành và ảnh hưởng đến tỷ suất sinh lời.", "Xác định số lượng hàng tồn kho tối ưu.", "Xác định giá trị khấu hao tài sản cố định.", "Xác định số thuế thu nhập doanh nghiệp phải nộp."], a: 0 },
+            { c: 4, n: 28, q: "Hệ số thanh toán hiện thời được xác định bằng:", o: ["Tổng tài sản / Tổng nợ phải trả.", "Tài sản ngắn hạn / Nợ ngắn hạn.", "Tiền và tương đương tiền / Nợ ngắn hạn.", "Vốn chủ sở hữu / Tổng tài sản."], a: 1 },
+            { c: 4, n: 29, q: "Hệ số thanh toán tổng quát phản ánh:", o: ["Khả năng sử dụng tiền để thanh toán ngay các khoản nợ.", "Khả năng bảo đảm tổng thể của tài sản đối với tổng nợ phải trả.", "Khả năng thu hồi các khoản phải thu.", "Khả năng sinh lời trên vốn chủ sở hữu."], a: 1 },
+            { c: 4, n: 30, q: "Hệ số thanh toán nhanh được sử dụng nhằm đánh giá:", o: ["Khả năng thanh toán nợ ngắn hạn bằng các tài sản có tính thanh khoản tương đối cao, không kể hàng tồn kho.", "Khả năng thanh toán nợ dài hạn bằng tài sản cố định.", "Khả năng sinh lời của doanh nghiệp.", "Khả năng tăng trưởng doanh thu."], a: 0 },
+            { c: 4, n: 31, q: "Vòng quay hàng tồn kho theo cách tính thống nhất trong giáo trình được xác định bằng:", o: ["Giá vốn hàng bán / Hàng tồn kho cuối kỳ.", "Doanh thu thuần / Hàng tồn kho bình quân.", "Lợi nhuận sau thuế / Hàng tồn kho bình quân.", "Hàng tồn kho bình quân / Doanh thu thuần."], a: 1 },
+            { c: 4, n: 32, q: "Hàng tồn kho bình quân được xác định bằng:", o: ["Hàng tồn kho đầu kỳ + Hàng tồn kho cuối kỳ.", "Hàng tồn kho cuối kỳ / Hàng tồn kho đầu kỳ.", "(Hàng tồn kho đầu kỳ + Hàng tồn kho cuối kỳ) / 2.", "Hàng tồn kho đầu kỳ - Hàng tồn kho cuối kỳ."], a: 2 },
+            { c: 4, n: 33, q: "Số ngày tồn kho bình quân được xác định bằng:", o: ["360 / Vòng quay hàng tồn kho.", "Vòng quay hàng tồn kho / 360.", "Doanh thu thuần / Hàng tồn kho bình quân.", "Hàng tồn kho bình quân × 360."], a: 0 },
+            { c: 4, n: 34, q: "Kỳ thu tiền bình quân được xác định bằng:", o: ["Doanh thu thuần / Khoản phải thu bình quân.", "Khoản phải thu bình quân × 360 / Doanh thu thuần.", "Tổng tài sản / Doanh thu thuần.", "Doanh thu thuần × 360 / Khoản phải thu bình quân."], a: 1 },
+            { c: 4, n: 35, q: "Kỳ thu tiền bình quân càng ngắn thường cho thấy:", o: ["Doanh nghiệp thu hồi công nợ nhanh hơn.", "Doanh nghiệp bị khách hàng chiếm dụng vốn nhiều hơn.", "Doanh nghiệp không có khoản phải thu.", "Doanh nghiệp không cần vốn lưu động."], a: 0 },
+            { c: 4, n: 36, q: "Vòng quay tài sản ngắn hạn được xác định bằng:", o: ["Doanh thu thuần / Tài sản ngắn hạn bình quân.", "Tài sản ngắn hạn bình quân / Doanh thu thuần.", "Lợi nhuận sau thuế / Tài sản ngắn hạn bình quân.", "Doanh thu thuần / Tổng nợ phải trả."], a: 0 },
+            { c: 4, n: 37, q: "Vòng quay tài sản cố định phản ánh:", o: ["Khả năng tạo doanh thu từ giá trị tài sản cố định bình quân.", "Khả năng thanh toán nợ ngắn hạn.", "Khả năng thu hồi các khoản phải thu.", "Mức độ sử dụng vốn vay."], a: 0 },
+            { c: 4, n: 38, q: "Vòng quay tổng tài sản được xác định bằng:", o: ["Tổng tài sản bình quân / Doanh thu thuần.", "Doanh thu thuần / Tổng tài sản bình quân.", "Lợi nhuận sau thuế / Tổng tài sản cuối kỳ.", "Nợ phải trả / Tổng tài sản."], a: 1 },
+            { c: 4, n: 39, q: "Tỷ số nợ trên tổng tài sản (D/A) phản ánh:", o: ["Tỷ trọng tài sản được tài trợ bằng nợ phải trả.", "Tỷ trọng tài sản được tài trợ bằng vốn chủ sở hữu.", "Khả năng sinh lời trên doanh thu.", "Khả năng thu hồi công nợ."], a: 0 },
+            { c: 4, n: 40, q: "Tỷ số vốn chủ sở hữu trên tổng tài sản (E/A) càng cao thường thể hiện:", o: ["Mức độ tự chủ tài chính cao hơn.", "Doanh nghiệp phụ thuộc hoàn toàn vào vốn vay.", "Khả năng trả nợ chắc chắn bằng 0.", "Doanh nghiệp không có tài sản."], a: 0 },
+            { c: 4, n: 41, q: "Tỷ số nợ trên vốn chủ sở hữu (D/E) được xác định bằng:", o: ["Tổng tài sản / Vốn chủ sở hữu.", "Nợ phải trả / Vốn chủ sở hữu.", "Vốn chủ sở hữu / Nợ phải trả.", "Doanh thu thuần / Vốn chủ sở hữu."], a: 1 },
+            { c: 4, n: 42, q: "Khả năng thanh toán lãi vay được xác định bằng:", o: ["EBIT / Chi phí lãi vay.", "LNST / Doanh thu thuần.", "Tổng tài sản / Nợ phải trả.", "Vốn chủ sở hữu / Tổng tài sản."], a: 0 },
+            { c: 4, n: 43, q: "Hệ số khả năng trả nợ theo cách tiếp cận EBITDA trong giáo trình được xác định bằng:", o: ["EBITDA / Nợ gốc phải trả.", "EBITDA / (Nợ gốc phải trả + Chi phí lãi vay).", "EBIT / Doanh thu thuần.", "LNST / Vốn chủ sở hữu bình quân."], a: 1 },
+            { c: 4, n: 44, q: "Tỷ suất lợi nhuận trên doanh thu (ROS) được xác định bằng:", o: ["LNST / Doanh thu thuần × 100%.", "Doanh thu thuần / LNST × 100%.", "LNST / Tổng tài sản bình quân × 100%.", "LNST / Vốn chủ sở hữu bình quân × 100%."], a: 0 },
+            { c: 4, n: 45, q: "Tỷ suất sinh lời kinh tế của tài sản (BEP) được xác định bằng:", o: ["LNST / Doanh thu thuần.", "EBIT / Tổng tài sản bình quân.", "LNST / Vốn chủ sở hữu bình quân.", "Doanh thu thuần / Tổng tài sản bình quân."], a: 1 },
+            { c: 4, n: 46, q: "Tỷ suất lợi nhuận trên tổng tài sản (ROA) theo cách tính lợi nhuận sau thuế được xác định bằng:", o: ["LNST / Tổng tài sản bình quân × 100%.", "EBIT / Doanh thu thuần × 100%.", "LNST / Vốn chủ sở hữu bình quân × 100%.", "Doanh thu thuần / Tổng tài sản bình quân × 100%."], a: 0 },
+            { c: 4, n: 47, q: "Tỷ suất lợi nhuận trên vốn chủ sở hữu (ROE) được xác định bằng:", o: ["LNST / Tổng tài sản bình quân.", "LNST / Vốn chủ sở hữu bình quân × 100%.", "EBIT / Chi phí lãi vay.", "Doanh thu thuần / Vốn chủ sở hữu bình quân."], a: 1 },
+            { c: 4, n: 48, q: "Tốc độ tăng trưởng doanh thu được xác định bằng:", o: ["Doanh thu kỳ hiện tại / Doanh thu kỳ trước.", "(Doanh thu kỳ hiện tại - Doanh thu kỳ trước) / Doanh thu kỳ trước × 100%.", "Lợi nhuận kỳ hiện tại / Doanh thu kỳ trước.", "Doanh thu kỳ trước / Doanh thu kỳ hiện tại × 100%."], a: 1 },
+            { c: 4, n: 49, q: "EPS phản ánh:", o: ["Giá trị sổ sách trên mỗi cổ phiếu.", "Thu nhập trên mỗi cổ phiếu phổ thông.", "Giá thị trường của một cổ phiếu.", "Giá trị tài sản cố định trên mỗi cổ phiếu."], a: 1 },
+            { c: 4, n: 50, q: "Chỉ tiêu P/B được xác định bằng:", o: ["Giá thị trường một cổ phiếu / EPS.", "Giá thị trường một cổ phiếu / Giá trị sổ sách trên mỗi cổ phiếu.", "LNST / Số cổ phiếu đang lưu hành.", "Giá trị sổ sách trên mỗi cổ phiếu / Giá thị trường một cổ phiếu."], a: 1 }
+        ];
+
+        // Gán ID duy nhất cho từng câu
+        const questions = rawQuestions.map((item, idx) => ({ ...item, id: idx + 1 }));
+        const letters = ["A", "B", "C", "D"];
+
+        // --- TRẠNG THÁI ỨNG DỤNG ---
+        let state = {
+            mode: 'practice', // 'practice' | 'exam'
+            chapter: 'all',   // 'all' | 1 | 2 | 3 | 4
+            answers: {},      // { [questionId]: selectedIndex }
+            examSubmitted: false
+        };
+
+        // Load từ localStorage nếu có
+        try {
+            const saved = localStorage.getItem('quiz_tai_chinh_state');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                if (parsed && parsed.answers) state.answers = parsed.answers;
+            }
+        } catch (e) {}
+
+        function saveState() {
+            try {
+                localStorage.setItem('quiz_tai_chinh_state', JSON.stringify({ answers: state.answers }));
+            } catch (e) {}
+        }
+
+        // --- CHUYỂN CHẾ ĐỘ ---
+        function setMode(newMode) {
+            state.mode = newMode;
+            state.examSubmitted = false;
+
+            const btnP = document.getElementById('btnModePractice');
+            const btnE = document.getElementById('btnModeExam');
+            const btnSubmit = document.getElementById('btnSubmitExam');
+            const scoreWrap = document.getElementById('statScoreWrap');
+            const banner = document.getElementById('examResultBanner');
+
+            banner.classList.add('hidden');
+
+            if (newMode === 'practice') {
+                btnP.className = "px-3 py-1.5 rounded-lg bg-white text-blue-600 shadow-sm transition";
+                btnE.className = "px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition";
+                btnSubmit.classList.add('hidden');
+                scoreWrap.classList.remove('hidden');
+            } else {
+                btnE.className = "px-3 py-1.5 rounded-lg bg-white text-blue-600 shadow-sm transition";
+                btnP.className = "px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition";
+                btnSubmit.classList.remove('hidden');
+                scoreWrap.classList.add('hidden');
+            }
+            renderAll();
+        }
+
+        // --- LỌC CHƯƠNG ---
+        function filterChapter(ch) {
+            state.chapter = ch;
+            document.querySelectorAll('.chapter-btn').forEach(btn => {
+                const isMatch = String(btn.dataset.chapter) === String(ch);
+                btn.className = isMatch
+                    ? "chapter-btn px-3.5 py-2 rounded-xl text-sm font-medium bg-blue-600 text-white shadow-sm transition"
+                    : "chapter-btn px-3.5 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+            });
+            if (state.mode === 'exam' && state.examSubmitted) {
+                submitExam();
+            } else {
+                renderAll();
+            }
+        }
+
+        // --- LẤY DANH SÁCH CÂU ĐANG HIỂN THỊ ---
+        function getFilteredQuestions() {
+            const kw = document.getElementById('searchInput').value.trim().toLowerCase();
+            return questions.filter(item => {
+                const matchCh = state.chapter === 'all' || item.c === state.chapter;
+                if (!matchCh) return false;
+                if (!kw) return true;
+                return item.q.toLowerCase().includes(kw) || item.o.some(opt => opt.toLowerCase().includes(kw));
+            });
+        }
+
+        // --- CHỌN ĐÁP ÁN ---
+        function selectOption(qId, optIdx) {
+            if (state.mode === 'exam' && state.examSubmitted) return;
+            state.answers[qId] = optIdx;
+            saveState();
+            renderAll();
+        }
+
+        // --- NỘP BÀI THI THỬ ---
+        function submitExam() {
+            state.examSubmitted = true;
+            const list = getFilteredQuestions();
+            let correct = 0;
+            list.forEach(item => {
+                if (state.answers[item.id] === item.a) correct++;
+            });
+            const score = list.length > 0 ? ((correct / list.length) * 10).toFixed(2) : "0.00";
+            document.getElementById('examScoreValue').textContent = score;
+            document.getElementById('examResultDetail').textContent = `Bạn đã trả lời đúng ${correct} / ${list.length} câu hỏi (${Math.round((correct / (list.length || 1)) * 100)}%).`;
+            document.getElementById('examResultBanner').classList.remove('hidden');
+            document.getElementById('statScoreWrap').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            renderAll();
+        }
+
+        // --- CẬP NHẬT THỐNG KÊ ---
+        function updateStats(list) {
+            let answered = 0, correct = 0, wrong = 0;
+            list.forEach(item => {
+                const ans = state.answers[item.id];
+                if (ans !== undefined) {
+                    answered++;
+                    if (ans === item.a) correct++;
+                    else wrong++;
+                }
+            });
+            document.getElementById('statAnswered').textContent = `${answered}/${list.length}`;
+            document.getElementById('statCorrect').textContent = correct;
+            document.getElementById('statWrong').textContent = wrong;
+        }
+
+        // --- RENDER CÂU HỎI ---
+        function renderQuestions() {
+            const container = document.getElementById('questionsContainer');
+            const list = getFilteredQuestions();
+            updateStats(list);
+            renderNavigator(list);
+
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl p-10 text-center border border-slate-200 text-slate-500">
+                        <p class="font-medium">Không tìm thấy câu hỏi phù hợp với từ khóa của bạn.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const showResult = (state.mode === 'practice') || (state.mode === 'exam' && state.examSubmitted);
+
+            container.innerHTML = list.map(item => {
+                const userAns = state.answers[item.id];
+                const isAnswered = userAns !== undefined;
+
+                const optionsHtml = item.o.map((optText, idx) => {
+                    let btnStyle = "bg-slate-50 hover:bg-blue-50/70 border-slate-200 text-slate-700";
+                    let badgeStyle = "bg-white border-slate-300 text-slate-600";
+                    let iconHtml = "";
+
+                    if (showResult && isAnswered) {
+                        if (idx === item.a) {
+                            btnStyle = "bg-emerald-50 border-emerald-500 text-emerald-900 font-medium";
+                            badgeStyle = "bg-emerald-600 border-emerald-600 text-white";
+                            iconHtml = `<i data-lucide="check" class="w-4 h-4 text-emerald-600 ml-auto shrink-0"></i>`;
+                        } else if (idx === userAns && userAns !== item.a) {
+                            btnStyle = "bg-rose-50 border-rose-500 text-rose-900 font-medium";
+                            badgeStyle = "bg-rose-600 border-rose-600 text-white";
+                            iconHtml = `<i data-lucide="x" class="w-4 h-4 text-rose-600 ml-auto shrink-0"></i>`;
+                        } else {
+                            btnStyle = "bg-slate-50/60 border-slate-200 text-slate-400";
+                        }
+                    } else if (showResult && !isAnswered && state.examSubmitted && idx === item.a) {
+                        btnStyle = "bg-emerald-50 border-emerald-400 text-emerald-900 font-medium";
+                        badgeStyle = "bg-emerald-600 border-emerald-600 text-white";
+                    } else if (!showResult && idx === userAns) {
+                        btnStyle = "bg-blue-50 border-blue-500 text-blue-900 font-medium ring-1 ring-blue-500";
+                        badgeStyle = "bg-blue-600 border-blue-600 text-white";
+                    }
+
+                    return `
+                        <button onclick="selectOption(${item.id}, ${idx})"
+                                ${state.mode === 'exam' && state.examSubmitted ? 'disabled' : ''}
+                                class="option-btn w-full text-left flex items-start gap-3 p-3.5 rounded-xl border ${btnStyle}">
+                            <span class="w-7 h-7 rounded-lg border text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 ${badgeStyle}">
+                                ${letters[idx]}
+                            </span>
+                            <span class="text-sm leading-relaxed flex-1">${optText}</span>
+                            ${iconHtml}
+                        </button>
+                    `;
+                }).join('');
+
+                let feedbackHtml = "";
+                if (showResult && (isAnswered || state.examSubmitted)) {
+                    const isRight = userAns === item.a;
+                    feedbackHtml = `
+                        <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-medium">
+                            <span class="${isRight ? 'text-emerald-700' : 'text-rose-700'}">
+                                ${isRight ? 'Chính xác!' : `Đáp án đúng là: ${letters[item.a]}`}
+                            </span>
+                            <span class="text-slate-400">${chapterNames[item.c]}</span>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div id="q-card-${item.id}" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm scroll-mt-24">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-semibold">
+                                Chương ${item.c} • Câu ${item.n}
+                            </span>
+                        </div>
+                        <h3 class="text-base font-semibold text-slate-900 mb-4 leading-snug">
+                            ${item.q}
+                        </h3>
+                        <div class="space-y-2.5">
+                            ${optionsHtml}
+                        </div>
+                        ${feedbackHtml}
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // --- RENDER BẢNG ĐIỀU HƯỚNG CÂU HỎI ---
+        function renderNavigator(list) {
+            const grid = document.getElementById('navigatorGrid');
+            const showResult = (state.mode === 'practice') || (state.mode === 'exam' && state.examSubmitted);
+
+            grid.innerHTML = list.map(item => {
+                const ans = state.answers[item.id];
+                let cls = "bg-slate-100 text-slate-600 hover:bg-slate-200";
+                if (ans !== undefined) {
+                    if (showResult) {
+                        cls = ans === item.a
+                            ? "bg-emerald-500 text-white hover:bg-emerald-600"
+                            : "bg-rose-500 text-white hover:bg-rose-600";
+                    } else {
+                        cls = "bg-blue-500 text-white hover:bg-blue-600";
+                    }
+                }
+                return `
+                    <button onclick="scrollToQuestion(${item.id})" class="h-9 rounded-lg text-xs font-semibold transition ${cls}" title="Chương ${item.c} - Câu ${item.n}">
+                        ${state.chapter === 'all' ? `${item.c}.${item.n}` : item.n}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function scrollToQuestion(id) {
+            const el = document.getElementById(`q-card-${id}`);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                if (window.innerWidth < 1024) {
+                    document.getElementById('sidebarNav').classList.add('hidden');
+                }
+            }
+        }
+
+        function toggleSidebar() {
+            const sb = document.getElementById('sidebarNav');
+            sb.classList.toggle('hidden');
+        }
+
+        // --- MODAL RESET ---
+        function openResetModal() {
+            document.getElementById('resetModal').classList.remove('hidden');
+        }
+        function closeResetModal() {
+            document.getElementById('resetModal').classList.add('hidden');
+        }
+        function confirmReset() {
+            state.answers = {};
+            state.examSubmitted = false;
+            saveState();
+            document.getElementById('examResultBanner').classList.add('hidden');
+            if (state.mode === 'exam') {
+                document.getElementById('statScoreWrap').classList.add('hidden');
+            }
+            closeResetModal();
+            renderAll();
+        }
+
+        function renderAll() {
+            renderQuestions();
+        }
+
+        // Khởi tạo
+        window.onload = function() {
+            renderAll();
+            lucide.createIcons();
+        };
+    </script>
+</body>
+</html>
